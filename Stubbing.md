@@ -1,12 +1,9 @@
-#labels Featured
-<wiki:toc max_depth="3" />
-
-= Basics =
+# Basics
 The following example shows howto construct a simple mock of an interface, stubbing a _zero_ argument _void_ function.
 
-*Note:* Be sure to always include the .when() and .thenReturn() clauses to provide a complete stubbing. Failure to do so may result in an unexpected crash and/or undesirable behavior.
+**Note:** Be sure to always include the .when() and .thenReturn() clauses to provide a complete stubbing. Failure to do so may result in an unexpected crash and/or undesirable behavior.
 
-{{{
+```
 #include <mockitopp/mockitopp.hpp>
 
 // interface
@@ -22,11 +19,11 @@ TEST(BasicExample) {
 
    ASSERT_NO_THROW(fooImpl.bar());
 }
-}}}
+```
 
-= Returnable Behavior =
-This example shows how you can define simple returnable behavior for an object.  You will notice that we chained a bunch of arguments and their return values together in a nice readable format. We then have our associated gtest {{{ASSERT_?}}} macros verify the expected behavior. As you can see we make a call to {{{adderImpl.add(4, 5)}}}, but we didn't define any behavior for it. What happens in this case is the stub implementation will try to return the default behavior for function's signature.  This means for POD (i.e. {{{int}}}, {{{bool}}}, etc.) it will return 0, false, 0.0, etc.  For objects it will try to return the object using the default constructor (i.e. {{{std::string()}}}, {{{std::vector()}}}, etc).  For pointers it will return {{{NULL}}}. For reference types it will do a very dangerous cast from a pointer to a primitive to a reference of the return type (which may or may not be desired, SO BE CAREFUL).
-{{{
+# Returnable Behavior
+This example shows how you can define simple returnable behavior for an object.  You will notice that we chained a bunch of arguments and their return values together in a nice readable format. We then have our associated gtest `ASSERT_?` macros verify the expected behavior. As you can see we make a call to `adderImpl.add(4, 5)`, but we didn't define any behavior for it. What happens in this case is the stub implementation will try to return the default behavior for function's signature.  This means for POD (i.e. `int`, `bool`, etc.) it will return 0, false, 0.0, etc.  For objects it will try to return the object using the default constructor (i.e. `std::string()`, `std::vector()`, etc).  For pointers it will return `NULL`. For reference types it will do a very dangerous cast from a pointer to a primitive to a reference of the return type (which may or may not be desired, SO BE CAREFUL).
+```
 #include <mockitopp/mockitopp.hpp>
 
 // interface
@@ -50,11 +47,11 @@ TEST(ReturnableTest)
    // We didn't define any behavior!!!
    ASSERT_EQUAL(adderImpl.add(4, 5), 0);
 }
-}}}
+```
 
-= Throwable Behavior =
-This example shows how you can define simple throwable behavior for an object.  Similarly to the returnable action behavior you can instead decide to use {{{thenThrow(...)}}} to define a throwable action. AS you may have noticed you can chain together multiple throwable and returnable actions.  This is useful for cases where your mock object is only expected to handle certain argument types.
-{{{
+# Throwable Behavior
+This example shows how you can define simple throwable behavior for an object.  Similarly to the returnable action behavior you can instead decide to use `thenThrow(...)` to define a throwable action. AS you may have noticed you can chain together multiple throwable and returnable actions.  This is useful for cases where your mock object is only expected to handle certain argument types.
+```
 #include <mockitopp/mockitopp.hpp>
 
 // interface
@@ -74,13 +71,13 @@ TEST(ThrowableTest) {
    ASSERT_EQUAL(adderImpl.add(1, 1), 2);
    ASSERT_THROW(int result = adderImpl.add(2, 2), std::string);
 }
-}}}
+```
 
-= Void Functions =
-You can stub functions that return {{{void}}} similarly to the way it is done for functions with return values. The different is that the {{{thenReturn}}} method takes no arguments, while the {{{thenThrow}}} method still operates as expected.
+# Void Functions
+You can stub functions that return `void` similarly to the way it is done for functions with return values. The different is that the `thenReturn` method takes no arguments, while the `thenThrow` method still operates as expected.
 
-What happens when you don't stub behavior for a given input? In this case it operates as if you stubbed the argument using the {{{thenReturn}}} method.
-{{{
+What happens when you don't stub behavior for a given input? In this case it operates as if you stubbed the argument using the `thenReturn` method.
+```
 #include <mockitopp/mockitopp.hpp>
 
 // interface
@@ -101,11 +98,11 @@ TEST(VoidFunctionTest) {
    ASSERT_NO_THROW(foo.bar(3)); // returns even though we didn't stub it for this argument
    ASSERT_THROW(foo.bar(2), std::string); // throws stubbed exception
 }
-}}}
+```
 
-= Iterator Style =
-You can stub arguments to return different values on consecutive calls.  This is useful for modeling iterator like behavior for a given argument list.  It even works with a function that takes no arguments.  The configuration is similar to the previous uses except you chain together consecutive calls to the {{{thenReturn}}} and {{{thenThrow}}} methods from a single call to the {{{when}}} method.  Also, the last stubbed {{{thenReturn}}} or {{{thenThrow}}} becomes the default behavior on consecutive calls after the the last element is hit.
-{{{
+# Iterator Style
+You can stub arguments to return different values on consecutive calls.  This is useful for modeling iterator like behavior for a given argument list.  It even works with a function that takes no arguments.  The configuration is similar to the previous uses except you chain together consecutive calls to the `thenReturn` and `thenThrow` methods from a single call to the `when` method.  Also, the last stubbed `thenReturn` or `thenThrow` becomes the default behavior on consecutive calls after the the last element is hit.
+```
 #include <mockitopp/mockitopp.hpp>
 
 // interface
@@ -131,11 +128,11 @@ TEST(IteartorTest)
    ASSERT_EQUAL(3, e.next()); // should return 3
    ASSERT_EQUAL(3, e.next()); // remaining consecutive calls return the last stubbed value
 }
-}}}
+```
 
-= Overloaded Functions =
-In some cases an interface may have several overloaded functions. The mocking behavior is similar to the other examples but requires an extra step for resolving the overloaded function. There are currently two ways in which you can resolve the member function pointer: {{{(1)}}} define an intermediate variable acting as a proxy for the lookup, or {{{(2)}}} use the static_cast operator to provide the compiler lookup. Unfortunately, both ways are a little bit more verbose but are required for the compiler to resolve the functions properly.
-{{{
+# Overloaded Functions
+In some cases an interface may have several overloaded functions. The mocking behavior is similar to the other examples but requires an extra step for resolving the overloaded function. There are currently two ways in which you can resolve the member function pointer: `(1)` define an intermediate variable acting as a proxy for the lookup, or `(2)` use the static\_cast operator to provide the compiler lookup. Unfortunately, both ways are a little bit more verbose but are required for the compiler to resolve the functions properly.
+```
 #include <mockitopp/mockitopp.hpp>
 
 // interface
@@ -175,4 +172,4 @@ TEST(OverloadedFunctionsTest, ByStaticCast)
 
    // do stuff with mock object as normal
 }
-}}}
+```

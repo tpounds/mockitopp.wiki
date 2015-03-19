@@ -1,16 +1,15 @@
-#labels Featured
-== Verifying Invocations ==
-There are several introspection methods which provide an observation into the use of the mock object during the xUnit test run. The mock object's {{{verify}}} methods allow test cases to assert if a given stubbed function has been invoke a certain number of times.  This is useful to ensure that no unexpected method invocations were encountered during the test run.  All of these examples will be mocking the simple interface below.
+## Verifying Invocations
+There are several introspection methods which provide an observation into the use of the mock object during the xUnit test run. The mock object's `verify` methods allow test cases to assert if a given stubbed function has been invoke a certain number of times.  This is useful to ensure that no unexpected method invocations were encountered during the test run.  All of these examples will be mocking the simple interface below.
 
-{{{
+```cpp
 struct Foo
 {
    virtual void bar() = 0;
 };
-}}}
+```
 
-=== Verify Exactly ===
-{{{
+### Verify Exactly
+```cpp
 TEST(TestVerify, Exactly)
 {
    mockitopp::mock_object<Foo> mock;
@@ -23,10 +22,10 @@ TEST(TestVerify, Exactly)
 
    ASSERT_TRUE(mock.verify(&Foo::bar).exactly(3)); // pass
 }
-}}}
+```
 
-=== Verify at Least ===
-{{{
+### Verify at Least
+```cpp
 TEST(TestVerify, AtLeast)
 {
    mockitopp::mock_object<Foo> mock;
@@ -42,10 +41,10 @@ TEST(TestVerify, AtLeast)
    ASSERT_TRUE(mock.verify(&Foo::bar).atLeast(3)); // pass
    ASSERT_TRUE(mock.verify(&Foo::bar).atLeast(4)); // fail
 }
-}}}
+```
 
-=== Verify at Most ===
-{{{
+### Verify at Most
+```cpp
 TEST(TestVerify, AtMost)
 {
    mockitopp::mock_object<Foo> mock;
@@ -60,10 +59,10 @@ TEST(TestVerify, AtMost)
    ASSERT_TRUE(mock.verify(&Foo::bar).atMost(3)); // pass
    ASSERT_TRUE(mock.verify(&Foo::bar).atMost(2)); // fail
 }
-}}}
+```
 
-=== Verify Never ===
-{{{
+### Verify Never
+```cpp
 TEST(TestVerify, Never)
 {
    mockitopp::mock_object<Foo> mock;
@@ -74,10 +73,10 @@ TEST(TestVerify, Never)
    fooImpl.bar();
    ASSERT_TRUE(mock.verify(&Foo::bar).never()); // fail
 }
-}}}
+```
 
-=== Verify Range ===
-{{{
+### Verify Range
+```cpp
 TEST(TestVerify, Range)
 {
    mockitopp::mock_object<Foo> mock;
@@ -92,4 +91,4 @@ TEST(TestVerify, Range)
    fooImpl.bar();
    ASSERT_TRUE(mock.verify(&Foo::bar).between(1, 3)); // fail
 }
-}}}
+```
